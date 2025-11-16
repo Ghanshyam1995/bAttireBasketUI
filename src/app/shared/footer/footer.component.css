@@ -1,0 +1,22 @@
+/* Ensure all text in footer is white */
+footer {
+  color: white;
+}
+
+footer a {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+footer a:hover {
+  color: white !important;
+}
+
+footer li {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+footer h3,
+footer h4 {
+  color: white !important;
+}
+

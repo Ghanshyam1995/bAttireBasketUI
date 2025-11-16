@@ -1,0 +1,118 @@
+<div class="min-h-screen bg-gray-50">
+  <app-header></app-header>
+
+  <main class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-6">Shopping Cart</h1>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading">
+      <app-skeleton-loader type="list" [rows]="3"></app-skeleton-loader>
+    </div>
+
+    <!-- Cart Content -->
+    <div *ngIf="!isLoading" class="flex flex-col lg:flex-row gap-8">
+      <!-- Cart Items -->
+      <div class="flex-1">
+        <div *ngIf="cart && cart.items.length > 0; else emptyCart" class="bg-white rounded-lg shadow-md p-6 space-y-4">
+          <div
+            *ngFor="let item of cart.items"
+            class="flex items-center gap-4 pb-4 border-b border-gray-200 last:border-0"
+          >
+            <img
+              [src]="item.product.image"
+              [alt]="item.product.name"
+              class="w-24 h-24 object-cover rounded-lg"
+            />
+            <div class="flex-1">
+              <h3 class="font-semibold text-lg mb-1">
+                <a [routerLink]="['/product', getEncryptedProductId(item.product.id)]" class="hover:text-primary-600">
+                  {{ item.product.name }}
+                </a>
+              </h3>
+              <p class="text-gray-600 text-sm mb-2">{{ item.product.description }}</p>
+              <div class="flex items-center gap-4 text-sm text-gray-600">
+                <span *ngIf="item.size">Size: {{ item.size }}</span>
+                <span *ngIf="item.color">Color: {{ item.color }}</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="font-bold text-lg mb-2">${{ item.price }}</div>
+              <div class="flex items-center gap-2">
+                <button
+                  (click)="updateQuantity(item.id, item.quantity - 1)"
+                  class="w-8 h-8 border border-gray-300 rounded-lg hover:bg-gray-100"
+                >
+                  -
+                </button>
+                <span class="w-12 text-center">{{ item.quantity }}</span>
+                <button
+                  (click)="updateQuantity(item.id, item.quantity + 1)"
+                  class="w-8 h-8 border border-gray-300 rounded-lg hover:bg-gray-100"
+                >
+                  +
+                </button>
+              </div>
+              <button
+                (click)="removeItem(item.id)"
+                class="mt-2 text-red-600 hover:text-red-700 text-sm"
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #emptyCart>
+          <div class="bg-white rounded-lg shadow-md p-12 text-center">
+            <div class="text-6xl mb-4">🛒</div>
+            <h2 class="text-2xl font-bold mb-2">Your cart is empty</h2>
+            <p class="text-gray-600 mb-6">Start shopping to add items to your cart</p>
+            <a
+              routerLink="/products"
+              class="inline-block bg-primary-600 text-white px-6 py-3 rounded-lg hover:bg-primary-700 transition-colors font-semibold"
+            >
+              Browse Products
+            </a>
+          </div>
+        </ng-template>
+      </div>
+
+      <!-- Cart Summary -->
+      <div *ngIf="cart && cart.items.length > 0" class="w-full lg:w-80 bg-white rounded-lg shadow-md p-6 h-fit sticky top-20">
+        <h2 class="text-xl font-bold mb-4">Order Summary</h2>
+        <div class="space-y-3 mb-4 pb-4 border-b border-gray-200">
+          <div class="flex justify-between">
+            <span class="text-gray-600">Subtotal</span>
+            <span class="font-semibold">${{ cart.subtotal.toFixed(2) }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Tax</span>
+            <span class="font-semibold">${{ cart.tax.toFixed(2) }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Shipping</span>
+            <span class="font-semibold">${{ cart.shipping.toFixed(2) }}</span>
+          </div>
+        </div>
+        <div class="flex justify-between text-xl font-bold mb-6">
+          <span>Total</span>
+          <span>${{ cart.total.toFixed(2) }}</span>
+        </div>
+        <button
+          (click)="proceedToCheckout()"
+          class="w-full bg-primary-600 text-white py-3 rounded-lg hover:bg-primary-700 transition-colors font-semibold"
+        >
+          Proceed to Checkout
+        </button>
+        <a
+          routerLink="/products"
+          class="block text-center mt-4 text-primary-600 hover:text-primary-700 font-semibold"
+        >
+          Continue Shopping
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <app-footer></app-footer>
+</div>

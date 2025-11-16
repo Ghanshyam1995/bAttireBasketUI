@@ -1,0 +1,214 @@
+<div
+  *ngIf="isOpen && product"
+  class="fixed inset-0 z-[99999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+  (click)="closeModal()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 overflow-y-auto flex-1">
+      <!-- Product Image -->
+      <div class="flex-shrink-0">
+        <div class="relative bg-gray-50 rounded-xl overflow-hidden group">
+          <img
+            [src]="getProductImages()[selectedImageIndex] || product.image"
+            [alt]="product.name"
+            class="w-full h-80 object-cover rounded-xl transition-transform duration-500 group-hover:scale-105"
+          />
+          <div
+            *ngIf="getDiscount()"
+            class="absolute top-4 left-4 bg-gradient-to-r from-pink-500 to-pink-600 text-white px-3 py-1.5 rounded-full text-xs font-semibold shadow-lg z-10"
+          >
+            {{ getDiscount() }}% OFF
+          </div>
+          
+          <!-- Navigation Arrows -->
+          <div *ngIf="getProductImages().length > 1"
+            class="absolute inset-0 flex items-center justify-between px-4 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+            <button (click)="previousImage(); $event.stopPropagation()" type="button"
+              class="w-10 h-10 rounded-full bg-white backdrop-blur-xl shadow-xl flex items-center justify-center hover:bg-white active:scale-95 transition-all duration-300 text-gray-700 hover:text-pink-600 pointer-events-auto border border-white"
+              [disabled]="selectedImageIndex === 0" [class.opacity-50]="selectedImageIndex === 0"
+              [class.cursor-not-allowed]="selectedImageIndex === 0" title="Previous Image">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button (click)="nextImage(); $event.stopPropagation()" type="button"
+              class="w-10 h-10 rounded-full bg-white backdrop-blur-xl shadow-xl flex items-center justify-center hover:bg-white active:scale-95 transition-all duration-300 text-gray-700 hover:text-pink-600 pointer-events-auto border border-white"
+              [disabled]="selectedImageIndex === (getProductImages().length - 1)"
+              [class.opacity-50]="selectedImageIndex === (getProductImages().length - 1)"
+              [class.cursor-not-allowed]="selectedImageIndex === (getProductImages().length - 1)"
+              title="Next Image">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+          
+          <!-- Image Counter -->
+          <div *ngIf="getProductImages().length > 1"
+            class="absolute bottom-4 right-4 bg-white backdrop-blur-xl text-gray-700 px-3 py-1.5 rounded-full text-xs font-semibold z-10 shadow-lg border border-white">
+            {{ selectedImageIndex + 1 }}/{{ getProductImages().length }}
+          </div>
+        </div>
+        
+        <!-- Thumbnail Images -->
+        <div *ngIf="getProductImages().length > 1" class="grid grid-cols-4 gap-2 mt-3">
+          <button *ngFor="let image of getProductImages(); let i = index" type="button"
+            (click)="selectedImageIndex = i; $event.stopPropagation()"
+            class="relative overflow-hidden rounded-lg border-2 transition-all duration-300 hover:scale-105 aspect-square bg-gray-50"
+            [ngClass]="{
+              'border-pink-500': i === selectedImageIndex && getProductColor() === 'pink',
+              'border-blue-500': i === selectedImageIndex && getProductColor() === 'blue',
+              'border-gray-200': i !== selectedImageIndex
+            }">
+            <img [src]="image" [alt]="product.name" class="w-full h-full object-cover" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Product Details -->
+      <div class="flex-shrink-0 relative">
+        <button
+          (click)="closeModal()"
+          class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-white shadow-xl text-gray-500 hover:text-gray-700 hover:bg-gray-50 flex items-center justify-center z-10 transition-all hover:scale-110 active:scale-95"
+          type="button"
+          title="Close"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="mb-3">
+          <span class="text-xs text-gray-500 bg-gray-50 px-3 py-1.5 rounded-full font-medium uppercase tracking-wide">
+            {{ product.category }}
+          </span>
+        </div>
+
+        <h2 class="text-2xl font-bold mb-3 line-clamp-2 text-gray-900 leading-tight">{{ product.name }}</h2>
+
+        <div class="flex items-center gap-2 mb-2">
+          <div class="flex items-center">
+            <svg
+              *ngFor="let i of [1,2,3,4,5]"
+              class="w-3 h-3"
+              [class.text-yellow-400]="i <= (product.rating || 0)"
+              [class.text-gray-300]="i > (product.rating || 0)"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+            </svg>
+          </div>
+          <span class="text-xs text-gray-600">({{ product.reviewCount || 0 }})</span>
+        </div>
+
+        <div class="flex items-baseline gap-3 mb-4">
+          <span class="text-3xl font-bold" [ngClass]="getProductColor() === 'pink' ? 'text-pink-600' : 'text-blue-600'">
+            ₹{{ product.price }}
+          </span>
+          <span *ngIf="product.originalPrice" class="text-lg text-gray-400 line-through font-medium">
+            ₹{{ product.originalPrice }}
+          </span>
+        </div>
+
+        <p class="text-sm text-gray-600 mb-6 line-clamp-3 leading-relaxed">{{ product.description }}</p>
+
+        <!-- Color Selection with Swatches -->
+        <div *ngIf="product.color && product.color.length > 0" class="mb-5">
+          <label class="block text-sm font-semibold text-gray-900 mb-3">Color</label>
+          <div class="flex gap-2.5 flex-wrap">
+            <button
+              *ngFor="let color of product.color"
+              (click)="selectedColor = color"
+              type="button"
+              class="w-10 h-10 rounded-full border-2 transition-all hover:scale-110 shadow-sm"
+              [style.background]="getColorValue(color)"
+              [ngClass]="selectedColor === color ? 
+                (getProductColor() === 'pink' ? 'ring-2 ring-pink-500 ring-offset-2 border-pink-500' : 'ring-2 ring-blue-500 ring-offset-2 border-blue-500') : 
+                'border-gray-200'"
+              [attr.aria-label]="'Select ' + color + ' color'"
+            >
+            </button>
+          </div>
+        </div>
+
+        <!-- Size Selection with Outlined Buttons -->
+        <div *ngIf="product.size && product.size.length > 0" class="mb-5">
+          <label class="block text-sm font-semibold text-gray-900 mb-3">Size</label>
+          <div class="flex gap-2 flex-wrap">
+            <button
+              *ngFor="let size of product.size"
+              (click)="selectedSize = size"
+              type="button"
+              class="px-5 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all min-w-[50px]"
+              [ngClass]="selectedSize === size ? 
+                (getProductColor() === 'pink' ? 'border-pink-500 bg-pink-50 text-pink-600 shadow-sm' : 'border-blue-500 bg-blue-50 text-blue-600 shadow-sm') : 
+                'border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50'"
+            >
+              {{ size }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Quantity -->
+        <div class="mb-5">
+          <label class="block text-sm font-semibold text-gray-900 mb-3">Quantity</label>
+          <div class="flex items-center gap-2 w-fit border-2 border-gray-200 rounded-xl overflow-hidden">
+            <button
+              (click)="decrementQuantity()"
+              type="button"
+              class="w-10 h-10 hover:bg-gray-50 transition-colors flex items-center justify-center text-lg font-semibold text-gray-700"
+            >
+              −
+            </button>
+            <span class="text-base font-semibold w-10 text-center border-x-2 border-gray-200 py-2">{{ quantity }}</span>
+            <button
+              (click)="incrementQuantity()"
+              type="button"
+              class="w-10 h-10 hover:bg-gray-50 transition-colors flex items-center justify-center text-lg font-semibold text-gray-700"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-2 pt-4 border-t border-gray-200">
+          <button
+            (click)="addToCart()"
+            [disabled]="!product.inStock"
+            type="button"
+            class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 text-white backdrop-blur-md border border-white/20"
+            [ngClass]="getProductColor() === 'pink' ? 
+              'bg-gradient-to-r from-pink-500 via-pink-600 to-pink-500 hover:from-pink-600 hover:via-pink-700 hover:to-pink-600' : 
+              'bg-gradient-to-r from-blue-500 via-blue-600 to-blue-500 hover:from-blue-600 hover:via-blue-700 hover:to-blue-600'"
+          >
+            <span class="flex items-center justify-center gap-2 text-white">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <span class="text-white">{{ product.inStock ? 'Add to Cart' : 'Out of Stock' }}</span>
+            </span>
+          </button>
+          <button
+            (click)="toggleWishlist()"
+            type="button"
+            class="p-2.5 rounded-xl transition-all duration-300 active:scale-95 shadow-sm hover:shadow-md border border-white/20 backdrop-blur-md"
+            [ngClass]="isInWishlist() ? 
+              (getProductColor() === 'pink' ? 'bg-gradient-to-r from-pink-500 via-pink-600 to-pink-500 hover:from-pink-600 hover:via-pink-700 hover:to-pink-600 text-white' : 'bg-gradient-to-r from-blue-500 via-blue-600 to-blue-500 hover:from-blue-600 hover:via-blue-700 hover:to-blue-600 text-white') : 
+              'bg-white/60 text-gray-700 hover:text-pink-600 hover:bg-white/80'"
+            title="Add to Wishlist">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

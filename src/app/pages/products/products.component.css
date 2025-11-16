@@ -1,0 +1,7 @@
+/* Ensure filter sidebar is always visible on desktop */
+@media (min-width: 768px) {
+  aside {
+    transform: translateX(0) !important;
+  }
+}
+

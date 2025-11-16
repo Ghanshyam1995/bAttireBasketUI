@@ -1,0 +1,55 @@
+<div class="relative">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+      <span *ngIf="title === 'Featured Products'">🏆</span>
+      <span *ngIf="title === 'Recently Viewed'">🔍</span>
+      <span *ngIf="title === 'Deals & Offers'">🎉</span>
+      {{ title }}
+    </h2>
+    <div *ngIf="showArrows" class="flex gap-2">
+      <button
+        (click)="previous()"
+        [disabled]="!canGoPrevious"
+        type="button"
+        class="w-8 h-8 rounded-full bg-white/50 backdrop-blur-sm border border-white/30 flex items-center justify-center transition-all disabled:opacity-30 disabled:cursor-not-allowed shadow-sm hover:shadow-md hover:scale-110 active:scale-95"
+        [ngClass]="canGoPrevious ? 'text-gray-700 hover:bg-white/70' : 'text-gray-300'"
+        aria-label="Previous"
+        title="Previous"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+      <button
+        (click)="next()"
+        [disabled]="!canGoNext"
+        type="button"
+        class="w-8 h-8 rounded-full bg-white/50 backdrop-blur-sm border border-white/30 flex items-center justify-center transition-all disabled:opacity-30 disabled:cursor-not-allowed shadow-sm hover:shadow-md hover:scale-110 active:scale-95"
+        [ngClass]="canGoNext ? 'text-gray-700 hover:bg-white/70' : 'text-gray-300'"
+        aria-label="Next"
+        title="Next"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="overflow-hidden relative">
+    <div
+      class="flex transition-transform duration-500 ease-in-out gap-3"
+      [style.transform]="'translateX(-' + (currentIndex * (100 / itemsPerView)) + '%)'"
+      [style.width]="trackWidth"
+    >
+      <div
+        *ngFor="let product of products; let i = index"
+        class="flex-shrink-0"
+        [style.width]="(100 / itemsPerView) + '%'"
+      >
+        <app-product-card [product]="product" (quickView)="quickView.emit($event)"></app-product-card>
+      </div>
+    </div>
+  </div>
+</div>
+

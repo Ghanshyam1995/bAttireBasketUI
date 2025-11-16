@@ -1,0 +1,253 @@
+<app-deals-banner></app-deals-banner>
+<header class="bg-white/90 backdrop-blur-2xl shadow-md sticky top-0 z-50 border-b border-gray-100/50">
+  <div class="container mx-auto px-4">
+    <!-- Top Bar - Single Line with Logo, Navigation Links, Search, and User Actions -->
+    <div class="flex items-center justify-between gap-4 py-3">
+      <!-- Logo -->
+      <a routerLink="/home"
+        class="text-2xl font-extrabold bg-gradient-to-r from-pink-600 via-pink-500 to-blue-600 bg-clip-text text-transparent hover:from-pink-700 hover:via-pink-600 hover:to-blue-700 transition-all duration-300 whitespace-nowrap tracking-tight">
+        👗 bAttire Basket
+      </a>
+
+      <!-- Mobile Menu Toggle -->
+      <button (click)="toggleMobileMenu()" type="button" class="lg:hidden p-2 rounded-lg text-gray-600 hover:text-pink-600 hover:bg-gray-50 transition-colors" aria-label="Toggle menu">
+        <svg *ngIf="!isMobileMenuOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg *ngIf="isMobileMenuOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Navigation Links -->
+      <nav class="hidden lg:flex items-center gap-4 flex-1">
+        <a routerLink="/home" routerLinkActive="text-pink-600 font-semibold" 
+          class="text-sm text-gray-700 hover:text-pink-600 transition-all duration-300 whitespace-nowrap hover:scale-105 active:scale-95">Home</a>
+        <div class="relative group" (mouseenter)="setHoveredCategory('all')" (mouseleave)="setHoveredCategory(null)">
+          <a routerLink="/products" routerLinkActive="text-pink-600 font-semibold"
+            class="text-sm text-gray-700 hover:text-pink-600 transition-all duration-300 whitespace-nowrap flex items-center gap-1 cursor-pointer hover:scale-105 active:scale-95">
+            Categories
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </a>
+          <!-- Category Dropdown Panel -->
+          <div *ngIf="hoveredCategory === 'all' && categories.length > 0" 
+            class="absolute top-full left-0 mt-1 bg-white/95 backdrop-blur-xl rounded-lg shadow-2xl border border-white/30 py-4 z-[100] min-w-[600px] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+            <div class="grid grid-cols-2 gap-4 px-4">
+              <div *ngFor="let category of categories" class="group/item">
+                <a [routerLink]="['/products']" [queryParams]="getEncryptedCategoryParams(category.id)" 
+                  class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-pink-50/50 transition-colors">
+                  <img *ngIf="category.image" [src]="category.image" [alt]="category.name" 
+                    class="w-12 h-12 rounded-lg object-cover" />
+                  <div class="flex-1">
+                    <div class="text-sm font-semibold text-gray-900 hover:text-pink-600">{{ category.name }}</div>
+                    <div *ngIf="category.subcategories && category.subcategories.length > 0" class="mt-1 space-y-1">
+                      <a *ngFor="let subcat of category.subcategories" 
+                        [routerLink]="['/products']" [queryParams]="getEncryptedCategoryParams(subcat.id)"
+                        class="block text-xs text-gray-600 hover:text-pink-600 px-2 py-1 rounded hover:bg-pink-50/30 transition-colors">
+                        {{ subcat.name }}
+                      </a>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a routerLink="/products" [queryParams]="{sale: true}" routerLinkActive="text-pink-600 font-semibold"
+          class="text-sm text-gray-700 hover:text-pink-600 transition-all duration-300 whitespace-nowrap hover:scale-105 active:scale-95">Sale</a>
+        <a routerLink="/about" routerLinkActive="text-pink-600 font-semibold"
+          class="text-sm text-gray-700 hover:text-pink-600 transition-all duration-300 whitespace-nowrap hover:scale-105 active:scale-95">About</a>
+        <a routerLink="/contact" routerLinkActive="text-pink-600 font-semibold"
+          class="text-sm text-gray-700 hover:text-pink-600 transition-all duration-300 whitespace-nowrap hover:scale-105 active:scale-95">Contact</a>
+      </nav>
+
+      <!-- Search Bar -->
+      <div class="flex-1 max-w-md mx-4 hidden md:block relative">
+        <form (ngSubmit)="onSearch()" class="relative">
+          <div class="relative">
+            <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input 
+              type="text" 
+              [(ngModel)]="searchQuery" 
+              placeholder="Search for magical kids clothes..."
+              (focus)="onSearchFocus()"
+              (blur)="onSearchBlur()"
+              class="w-full pl-12 pr-4 py-2.5 bg-white/70 backdrop-blur-md border border-gray-200/50 rounded-full focus:outline-none focus:ring-2 focus:ring-pink-500/30 focus:border-pink-400/50 transition-all duration-300 shadow-sm hover:shadow-md text-sm"
+              name="search" />
+          </div>
+        </form>
+        
+        <!-- Search History Dropdown -->
+        <div *ngIf="isSearchFocused && searchHistory.length > 0" 
+          class="absolute top-full left-0 right-0 mt-2 bg-white/90 backdrop-blur-xl rounded-lg shadow-xl border border-white/20 z-50 max-h-64 overflow-y-auto">
+          <div class="p-2">
+            <div class="flex items-center justify-between px-2 py-1 mb-1">
+              <span class="text-xs font-semibold text-gray-600">Recent Searches</span>
+              <button 
+                (click)="clearSearchHistory()" 
+                type="button"
+                class="text-xs text-gray-500 hover:text-gray-700"
+                title="Clear History">
+                Clear
+              </button>
+            </div>
+            <div class="space-y-1">
+              <button
+                *ngFor="let item of searchHistory"
+                (click)="selectSearchHistoryItem(item)"
+                type="button"
+                class="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-blue-50/50 hover:text-blue-600 rounded transition-colors flex items-center gap-2"
+              >
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                {{ item }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Search Toggle -->
+      <button (click)="toggleSearch()" class="md:hidden text-gray-600 hover:text-blue-600 transition-colors"
+        aria-label="Toggle search" type="button">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </button>
+
+      <!-- User Actions -->
+      <div class="flex items-center gap-2">
+        <!-- Wishlist -->
+        <a routerLink="/wishlist"
+          class="relative p-2.5 rounded-xl bg-white/60 backdrop-blur-md text-gray-600 hover:text-pink-600 hover:bg-white/80 transition-all duration-300 transform hover:scale-110 active:scale-95 shadow-sm hover:shadow-md border border-gray-100/50"
+          title="Wishlist">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+        </a>
+
+        <!-- Cart -->
+        <a routerLink="/cart"
+          class="relative p-2.5 rounded-xl bg-white/60 backdrop-blur-md text-gray-600 hover:text-blue-600 hover:bg-white/80 transition-all duration-300 transform hover:scale-110 active:scale-95 shadow-sm hover:shadow-md border border-gray-100/50"
+          title="Cart">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span *ngIf="cartItemCount$ | async as count"
+            class="absolute -top-1 -right-1 bg-gradient-to-r from-pink-500 to-blue-500 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center font-bold shadow-md animate-bounce">
+            {{ count }}
+          </span>
+        </a>
+
+        <!-- User Menu -->
+        <div class="relative group" *ngIf="user$ | async as user; else loginButton">
+          <button type="button"
+            class="flex items-center gap-1.5 p-2 rounded-lg bg-white/50 backdrop-blur-sm text-gray-600 hover:text-blue-600 hover:bg-white/70 transition-all text-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span class="hidden md:inline text-xs font-medium">{{ user.name }}</span>
+          </button>
+          <div
+            class="absolute right-0 mt-2 w-48 bg-white/90 backdrop-blur-xl rounded-lg shadow-xl py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all border border-white/20">
+            <a routerLink="/profile"
+              class="block px-4 py-2 hover:bg-blue-50/50 text-gray-700 hover:text-blue-600 transition-colors text-sm">Profile</a>
+            <a routerLink="/addresses"
+              class="block px-4 py-2 hover:bg-blue-50/50 text-gray-700 hover:text-blue-600 transition-colors text-sm">Addresses</a>
+            <a routerLink="/order-status"
+              class="block px-4 py-2 hover:bg-blue-50/50 text-gray-700 hover:text-blue-600 transition-colors text-sm">Orders</a>
+            <button (click)="logout()" type="button"
+              class="block w-full text-left px-4 py-2 hover:bg-pink-50/50 text-pink-600 transition-colors text-sm">Logout</button>
+          </div>
+        </div>
+        <ng-template #loginButton>
+          <button (click)="openLoginModal()" type="button"
+            class="px-3 py-1.5 border border-blue-500/50 rounded-lg text-sm font-medium text-blue-600 hover:bg-blue-50/50 hover:border-blue-500 transition-all duration-300 transform hover:scale-110 active:scale-95 shadow-sm hover:shadow-md"
+            title="Login">
+            Login
+          </button>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- Mobile Search -->
+    <div *ngIf="isSearchOpen" class="py-3 md:hidden">
+      <form (ngSubmit)="onSearch()" class="relative">
+        <input type="text" [(ngModel)]="searchQuery" placeholder="Search for magical kids clothes..."
+          class="w-full px-4 py-3 border-2 rounded-full focus:outline-none transition-all shadow-sm"
+          [ngClass]="'border-blue-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'" name="searchMobile" />
+        <button type="submit"
+          class="absolute right-2 top-1/2 -translate-y-1/2 bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-2 rounded-full hover:from-blue-600 hover:to-blue-700 shadow-md hover:shadow-lg transition-all font-medium">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            Search
+          </span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div *ngIf="isMobileMenuOpen" class="lg:hidden border-t border-gray-200 bg-white/95 backdrop-blur-xl">
+      <nav class="px-4 py-4 space-y-2">
+        <a routerLink="/home" routerLinkActive="text-pink-600 font-semibold" (click)="closeMobileMenu()"
+          class="block px-4 py-2 text-sm text-gray-700 hover:text-pink-600 hover:bg-pink-50/50 rounded-lg transition-all duration-300">
+          Home
+        </a>
+        <div class="relative">
+          <button (click)="setMobileHoveredCategory(mobileHoveredCategory === 'all' ? null : 'all')" type="button"
+            class="w-full flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:text-pink-600 hover:bg-pink-50/50 rounded-lg transition-all duration-300">
+            <span>Categories</span>
+            <svg class="w-4 h-4 transition-transform duration-300" [class.rotate-180]="mobileHoveredCategory === 'all'"
+              fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div *ngIf="mobileHoveredCategory === 'all' && categories.length > 0"
+            class="mt-2 ml-4 space-y-2 border-l-2 border-pink-100 pl-4">
+            <div *ngFor="let category of categories" class="space-y-1">
+              <a [routerLink]="['/products']" [queryParams]="{category: category.id}" (click)="closeMobileMenu()"
+                class="block px-3 py-2 text-sm font-semibold text-gray-900 hover:text-pink-600 hover:bg-pink-50/50 rounded-lg transition-colors">
+                {{ category.name }}
+              </a>
+              <div *ngIf="category.subcategories && category.subcategories.length > 0" class="ml-4 space-y-1">
+                <a *ngFor="let subcat of category.subcategories"
+                        [routerLink]="['/products']" [queryParams]="getEncryptedCategoryParams(subcat.id)" (click)="closeMobileMenu()"
+                  class="block px-3 py-1.5 text-xs text-gray-600 hover:text-pink-600 hover:bg-pink-50/30 rounded transition-colors">
+                  {{ subcat.name }}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a routerLink="/products" [queryParams]="{sale: true}" routerLinkActive="text-pink-600 font-semibold" (click)="closeMobileMenu()"
+          class="block px-4 py-2 text-sm text-gray-700 hover:text-pink-600 hover:bg-pink-50/50 rounded-lg transition-all duration-300">
+          Sale
+        </a>
+        <a routerLink="/about" routerLinkActive="text-pink-600 font-semibold" (click)="closeMobileMenu()"
+          class="block px-4 py-2 text-sm text-gray-700 hover:text-pink-600 hover:bg-pink-50/50 rounded-lg transition-all duration-300">
+          About
+        </a>
+        <a routerLink="/contact" routerLinkActive="text-pink-600 font-semibold" (click)="closeMobileMenu()"
+          class="block px-4 py-2 text-sm text-gray-700 hover:text-pink-600 hover:bg-pink-50/50 rounded-lg transition-all duration-300">
+          Contact
+        </a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<!-- Login Modal - Outside header to take full screen -->
+<app-login-modal *ngIf="showLoginModal" (close)="closeLoginModal()"
+  (switchToSignup)="onSwitchToSignup()"></app-login-modal>

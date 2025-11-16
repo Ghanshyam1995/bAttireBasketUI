@@ -1,0 +1,204 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
+  <app-header></app-header>
+
+  <main class="w-full px-4 py-10 max-w-[1600px] mx-auto">
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="space-y-8">
+      <app-skeleton-loader type="card" height="500px"></app-skeleton-loader>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <app-skeleton-loader *ngFor="let i of [1,2,3,4]" type="card"></app-skeleton-loader>
+      </div>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div *ngIf="!isLoading && dashboardConfig && dashboardConfig !== null" class="space-y-6">
+      <!-- Hero Slider -->
+      <section *ngIf="dashboardConfig.sections.heroSlider && dashboardConfig.heroSlider.length > 0">
+        <app-hero-slider [slides]="dashboardConfig.heroSlider"></app-hero-slider>
+      </section>
+
+      <!-- Deals Products -->
+      <section *ngIf="dealsProducts && dealsProducts.length > 0" class="mb-4">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+            <span>🎉</span>
+            Deals & Offers
+          </h2>
+        </div>
+        <!-- Desktop Grid View -->
+        <div class="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <app-product-card
+            *ngFor="let product of dealsProducts.slice(0, 4)"
+            [product]="product"
+            (quickView)="onQuickView($event)"
+          ></app-product-card>
+        </div>
+        <!-- Mobile Touch Slider -->
+        <div class="sm:hidden relative">
+          <div 
+            #dealsProductsSlider
+            class="flex gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory scroll-smooth"
+            (touchstart)="onDealsProductsTouchStart($event)"
+            (touchmove)="onDealsProductsTouchMove($event)"
+            (touchend)="onDealsProductsTouchEnd($event)"
+            style="scrollbar-width: none; -ms-overflow-style: none;">
+            <div *ngFor="let product of dealsProducts" class="flex-shrink-0 w-[280px] snap-start product-card">
+              <app-product-card
+                [product]="product"
+                (quickView)="onQuickView($event)"
+              ></app-product-card>
+            </div>
+          </div>
+          <!-- Navigation Arrows -->
+          <button
+            *ngIf="canScrollDealsLeft"
+            (click)="scrollDealsProducts('left', 296)"
+            type="button"
+            class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/90 backdrop-blur-sm rounded-full p-2 shadow-lg hover:bg-white transition-all z-10"
+            aria-label="Scroll left">
+            <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button
+            *ngIf="canScrollDealsRight"
+            (click)="scrollDealsProducts('right', 296)"
+            type="button"
+            class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/90 backdrop-blur-sm rounded-full p-2 shadow-lg hover:bg-white transition-all z-10"
+            aria-label="Scroll right">
+            <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Featured Products -->
+      <section *ngIf="dashboardConfig.sections.featuredProducts && dashboardConfig.featuredProducts.length > 0" class="mb-4">
+        <app-product-carousel
+          [products]="dashboardConfig.featuredProducts"
+          [title]="'Featured Products'"
+          [rows]="1"
+          [showArrows]="true"
+          (quickView)="onQuickView($event)"
+        >
+        </app-product-carousel>
+      </section>
+
+      <!-- Recently Viewed -->
+      <section *ngIf="dashboardConfig.sections.recentlyViewed && dashboardConfig.recentlyViewed.length > 0" class="mb-4">
+        <app-product-carousel
+          [products]="dashboardConfig.recentlyViewed"
+          [title]="'Recently Viewed'"
+          [rows]="1"
+          [showArrows]="true"
+          (quickView)="onQuickView($event)"
+        >
+        </app-product-carousel>
+      </section>
+
+      <!-- New Products - 2 Row Grid -->
+      <section *ngIf="newProducts && newProducts.length > 0" class="mb-4">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-3xl font-extrabold text-gray-900 flex items-center gap-3 tracking-tight">
+            <span class="text-3xl">🆕</span>
+            <span>New Products</span>
+          </h2>
+        </div>
+        <!-- Desktop Grid View -->
+        <div class="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <app-product-card
+            *ngFor="let product of newProducts"
+            [product]="product"
+            (quickView)="onQuickView($event)"
+          ></app-product-card>
+        </div>
+        <!-- Mobile Touch Slider -->
+        <div class="sm:hidden relative">
+          <div 
+            #newProductsSlider
+            class="flex gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory scroll-smooth"
+            (touchstart)="onNewProductsTouchStart($event)"
+            (touchmove)="onNewProductsTouchMove($event)"
+            (touchend)="onNewProductsTouchEnd($event)"
+            style="scrollbar-width: none; -ms-overflow-style: none;">
+            <div *ngFor="let product of newProducts" class="flex-shrink-0 w-[280px] snap-start product-card">
+              <app-product-card
+                [product]="product"
+                (quickView)="onQuickView($event)"
+              ></app-product-card>
+            </div>
+          </div>
+          <!-- Navigation Arrows -->
+          <button
+            *ngIf="canScrollNewLeft"
+            (click)="scrollNewProducts('left', 296)"
+            type="button"
+            class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/90 backdrop-blur-sm rounded-full p-2 shadow-lg hover:bg-white transition-all z-10"
+            aria-label="Scroll left">
+            <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button
+            *ngIf="canScrollNewRight"
+            (click)="scrollNewProducts('right', 296)"
+            type="button"
+            class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/90 backdrop-blur-sm rounded-full p-2 shadow-lg hover:bg-white transition-all z-10"
+            aria-label="Scroll right">
+            <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Testimonials -->
+      <section *ngIf="dashboardConfig.sections.testimonials && dashboardConfig.testimonials.length > 0" class="mt-6">
+        <h2 class="text-3xl font-extrabold mb-8 text-center tracking-tight">Customer Reviews</h2>
+        <div
+          class="grid gap-6"
+          [ngClass]="{
+            'grid-cols-1 md:grid-cols-2 lg:grid-cols-4': dashboardConfig.layout.testimonialsRows === 1,
+            'grid-cols-1 md:grid-cols-2 lg:grid-cols-3': dashboardConfig.layout.testimonialsRows === 2
+          }"
+        >
+          <div
+            *ngFor="let testimonial of dashboardConfig.testimonials"
+            class="bg-white rounded-2xl shadow-md p-6 hover:shadow-xl transition-all duration-300 border border-gray-100/50 hover:border-gray-200/80 backdrop-blur-sm"
+          >
+            <div class="flex items-center mb-4">
+              <img
+                *ngIf="testimonial.image"
+                [src]="testimonial.image"
+                [alt]="testimonial.name"
+                class="w-12 h-12 rounded-full mr-4 object-cover"
+              />
+              <div class="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center mr-4" *ngIf="!testimonial.image">
+                <span class="text-primary-600 font-semibold">{{ testimonial.name.charAt(0) }}</span>
+              </div>
+              <div>
+                <h4 class="font-semibold">{{ testimonial.name }}</h4>
+                <div class="flex items-center gap-1">
+                  <svg *ngFor="let i of [1,2,3,4,5]" class="w-4 h-4" [class.text-yellow-400]="i <= testimonial.rating" [class.text-gray-300]="i > testimonial.rating" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <p class="text-gray-600 italic">{{ testimonial.comment }}</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <app-footer></app-footer>
+
+  <!-- Quick View Modal -->
+  <app-quick-view
+    [product]="quickViewProduct"
+    [isOpen]="isQuickViewOpen"
+    (close)="closeQuickView()"
+  ></app-quick-view>
+</div>

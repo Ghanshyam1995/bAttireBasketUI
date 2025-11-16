@@ -1,0 +1,34 @@
+<div class="fixed top-20 right-4 z-[99999] flex flex-col gap-3 pointer-events-none">
+  <div
+    *ngFor="let toast of toasts"
+    class="pointer-events-auto animate-slide-in-right bg-white rounded-lg shadow-xl border-l-4 min-w-[300px] max-w-md p-4 flex items-start gap-3 backdrop-blur-sm"
+    [ngClass]="{
+      'border-green-500': toast.type === 'success',
+      'border-red-500': toast.type === 'error',
+      'border-yellow-500': toast.type === 'warning',
+      'border-blue-500': toast.type === 'info'
+    }">
+    <div class="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold"
+      [ngClass]="{
+        'bg-green-100 text-green-600': toast.type === 'success',
+        'bg-red-100 text-red-600': toast.type === 'error',
+        'bg-yellow-100 text-yellow-600': toast.type === 'warning',
+        'bg-blue-100 text-blue-600': toast.type === 'info'
+      }">
+      {{ getToastIcon(toast.type) }}
+    </div>
+    <div class="flex-1">
+      <p class="text-sm font-medium text-gray-900">{{ toast.message }}</p>
+    </div>
+    <button
+      (click)="removeToast(toast.id)"
+      type="button"
+      class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
+      aria-label="Close">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+</div>
+
